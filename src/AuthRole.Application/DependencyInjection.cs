@@ -13,6 +13,11 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(assembly);
         services.AddAutoMapper(assembly);
 
+        services.AddScoped<IAuthService, Services.AuthService>();
+        services.AddScoped<IPermissionService, Services.PermissionService>();
+        services.AddScoped<IUserContext, Services.UserContext>();
+        services.AddHttpContextAccessor();
+
         return services;
     }
 }
