@@ -1,13 +1,12 @@
 using AuthRole.Application.Interfaces;
 using AuthRole.Domain.Entities;
-using AuthRole.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace AuthRole.Application.Services;
 
 public sealed class PermissionService(
     ICacheService cache,
-    ApplicationDbContext context) : IPermissionService
+    IApplicationDbContext context) : IPermissionService
 {
     private const string CacheKeyPrefix = "user:{0}:permissions";
 

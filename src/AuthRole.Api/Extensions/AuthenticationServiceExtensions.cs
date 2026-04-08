@@ -33,12 +33,17 @@ public static class AuthenticationServiceExtensions
 
         services.AddAuthorization(options =>
         {
-            // Sample Policy: Checks for a specific permission claim
-            options.AddPolicy("RequireUserCreate", policy => 
-                policy.RequireClaim("permission", "USER_CREATE"));
+            options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
+
+            // User Management Policies
+            options.AddPolicy("RequireUserView", policy => policy.RequireClaim("permission", "USER_VIEW"));
+            options.AddPolicy("RequireUserCreate", policy => policy.RequireClaim("permission", "USER_CREATE"));
+            options.AddPolicy("RequireUserUpdate", policy => policy.RequireClaim("permission", "USER_UPDATE"));
+            options.AddPolicy("RequireUserDelete", policy => policy.RequireClaim("permission", "USER_DELETE"));
             
-            options.AddPolicy("RequireAdminRole", policy => 
-                policy.RequireRole("Admin"));
+            // Role Management Policies
+            options.AddPolicy("RequireRoleView", policy => policy.RequireClaim("permission", "ROLE_VIEW"));
+            options.AddPolicy("RequireRoleManage", policy => policy.RequireClaim("permission", "ROLE_MANAGE"));
         });
 
         return services;

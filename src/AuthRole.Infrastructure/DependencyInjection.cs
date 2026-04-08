@@ -1,6 +1,6 @@
 using AuthRole.Domain.Entities;
 using AuthRole.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Identity;
+using AuthRole.Application.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,16 +24,7 @@ public static class DependencyInjection
                 .AddInterceptors(auditInterceptor);
         });
 
-        services.AddIdentity<User, Role>(options =>
-        {
-            options.Password.RequireDigit = true;
-            options.Password.RequiredLength = 8;
-            options.Password.RequireNonAlphanumeric = true;
-            options.Password.RequireUppercase = true;
-            options.Password.RequireLowercase = true;
-        })
-        .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddDefaultTokenProviders();
+        services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
         services.AddStackExchangeRedisCache(options =>
         {
@@ -41,7 +32,7 @@ public static class DependencyInjection
         });
 
         services.AddSingleton<ICacheService, Caching.RedisCacheService>();
-        services.AddSingleton<IPasswordHasher, Authentication.PasswordHasher>();
+        services.AddSingleton<AuthRole.Application.Interfaces.IPasswordHasher, Authentication.PasswordHasher>();
         services.AddSingleton<IJwtProvider, Authentication.JwtProvider>();
 
         return services;

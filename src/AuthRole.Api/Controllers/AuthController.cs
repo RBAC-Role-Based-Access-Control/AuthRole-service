@@ -9,6 +9,18 @@ namespace AuthRole.Api.Controllers;
 [Route("api/[controller]")]
 public sealed class AuthController(IAuthService authService) : ControllerBase
 {
+    [HttpPost("register")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    {
+        var response = await authService.RegisterAsync(request);
+        if (response == null)
+        {
+            return BadRequest(new { message = "Email is already in use." });
+        }
+        return Ok(response);
+    }
+
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)

@@ -2,18 +2,49 @@ using AuthRole.Application.DTOs.Requests;
 using AuthRole.Application.DTOs.Responses;
 using AuthRole.Application.Interfaces;
 using AuthRole.Domain.Entities;
-using AuthRole.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace AuthRole.Application.Services;
 
 public sealed class AuthService(
-    ApplicationDbContext context,
+    IApplicationDbContext context,
     IPasswordHasher passwordHasher,
     IJwtProvider jwtProvider,
     IConfiguration configuration) : IAuthService
 {
+    public async Task<AuthResponse?> RegisterAsync(RegisterRequest request)
+    {
+        if (await context.Users.AnyAsync(u => u.Email == request.Email))
+        {
+            return null;
+        }
+
+        var userRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "User")
+            ?? throw new InvalidOperationException("Default 'User' role not found.");
+
+        var user = new User
+        {
+            Email = request.Email,
+            PasswordHash = passwordHasher.Hash(request.Password),
+            IsActive = true, // Set to true for now to allow immediate login
+            CreatedAt = DateTimeOffset.UtcNow,
+            Profile = new UserProfile
+            {
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                UpdatedAt = DateTimeOffset.UtcNow
+            }
+        };
+
+        user.UserRoles.Add(new UserRole { RoleId = userRole.Id });
+
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+
+        return await GenerateAuthResponseAsync(user);
+    }
+
     public async Task<AuthResponse?> LoginAsync(LoginRequest request)
     {
         var user = await context.Users
